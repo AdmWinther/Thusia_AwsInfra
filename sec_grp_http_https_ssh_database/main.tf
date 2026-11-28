@@ -32,7 +32,7 @@ resource "aws_security_group" "http_https_ssh_database" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_address]   #Change to ["0.0.0.0/0"] after go live
   }
 
   # For the Apache James server REST APIs, we need to allow port 8000 ONLY IN DEBUG MODE.
@@ -80,7 +80,7 @@ resource "aws_security_group" "http_https_ssh_database" {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_address]   #Change to ["0.0.0.0/0"] after go live
   }
 
   #allow SSH

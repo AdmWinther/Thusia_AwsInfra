@@ -932,8 +932,58 @@ request to the Users API (`Authorization: Bearer <token>`) returns `200`, not `4
   invalidates every token issued to it, including the one already deployed to the REST
   API.
 
+## Step 20 — 🖐 SuiteCRM email-verification workflow and the custom Joomla components
+**Why:** New accounts need a verification email whose link drives a REST API endpoint
+before a mask address goes live; that link is built and sent by a SuiteCRM Workflow, not
+by the REST API itself. Separately, the signup/mask-management pages are custom Joomla
+components (not core Joomla), so Joomla needs each one packaged as a zip and installed
+through its own Extensions UI, then wired into the site's navigation as menu items.
+
+**Procedure**
+1. **SuiteCRM workflow** — follow `README_SuiteCRM.md` step 3 exactly (Admin → Workflow
+   Management → new workflow on the Accounts module, run on new records; a Calculate
+   Fields action stashes the record id into the Description field; a Send Email action
+   on the "Confirm Opt-in" template, with its link target edited to point at the REST
+   API's verification endpoint using `$description` and `$sic_code`).
+2. **Package each custom Joomla component.** From inside each component repo checkout:
+   ```
+   zip -r <ComponentName>.zip . -x ".git/*" ".git" ".github/*" ".github" ".idea/*" ".idea" ".gitignore" "*.zip"
+   ```
+   The exclusions matter — zipping the whole directory without them bundles the entire
+   git history and IDE config into the installed package.
+3. **Install each zip** — Joomla admin → System → Install → Extensions → Upload Package
+   File, one zip at a time.
+4. **Create a menu item for each component that needs a public-facing page** — Menus →
+   (pick the menu) → New. Give it a title, and for **Menu Item Type** pick the
+   component's own entry in the list (it appears under the component's name, not as a
+   generic "Single Article" type) rather than typing a URL by hand. Set **Access**
+   (right-hand settings column) to match who the page is for, instead of leaving the
+   "Public" default that would show it to everyone:
+   - **Guest** for a page meant for not-yet-registered visitors (a signup form), so it
+     disappears once that visitor logs in.
+   - **Registered** for a page that requires an account (creating a new mask email),
+     so it's hidden from anonymous visitors and only shown once logged in.
+   Leave the remaining settings at their defaults unless the component's own docs say
+   otherwise.
+
+**Verify:** each component shows installed (and enabled) under Extensions → Manage →
+Manage; the new menu item appears in the site's navigation and loads the component's own
+view rather than a 404 or a blank core-Joomla page.
+
+**Gotchas**
+- A component checked out with its `.git`/`.github`/`.idea` folders intact will install
+  fine even if you forget the `-x` exclusions — Joomla ignores files its manifest doesn't
+  reference — but it still ships your entire commit history onto the production web
+  server. Always exclude them.
+- A component that reads its own config file (e.g. a shared secret/key, backend URL)
+  needs that real, filled-in file present in the checkout *before* you zip it — the
+  repo's git-ignored real config and its tracked `.example` template both exist
+  side by side, and only the real one should ship.
+- The exact **Menu Item Type** label is defined by the component itself, not a Joomla
+  core concept — check the component's own manifest/view names if it doesn't appear
+  where expected.
+
 ## Next
 _(added here as we work through the remaining steps)_
-- Step 20: the SuiteCRM email-verification workflow (`README_SuiteCRM.md` step 3) and the
-  mask-email module deployment; then installing the custom Joomla components (zip each
-  checkout, install through the Joomla admin UI). To be documented once done.
+- Remaining menu items for the other installed components, and anything else the
+  sign-up → verify → mask-management flow still needs end to end.

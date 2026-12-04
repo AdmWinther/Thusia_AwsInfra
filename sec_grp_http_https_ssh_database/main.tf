@@ -22,17 +22,29 @@ variable "my_ip_address" {
   description = "The IP address of the system that is allowed to do SSH into the server."
 }
 
+variable "elastic_ip" {
+  description = "The IP address of the server."
+}
+
 resource "aws_security_group" "http_https_ssh_database" {
   name        = "http_https_ssh_database_sg"
   description = "Allow SSH and HTTP and HTTPS traffic"
   vpc_id      = var.my_vpc_id # Replace with your VPC ID
 
-  # Inbound rule for HTTP traffic
+  # Inbound rule for Ping traffic only from my home
   ingress {
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = [var.my_ip_address]   #Change to ["0.0.0.0/0"] after go live
+    from_port   = 8
+    to_port     = -1
+    protocol    = "icmp"
+    cidr_blocks = [var.my_ip_address]
+  }
+
+  # Inbound rule for Ping traffic only from my home
+  ingress {
+    from_port   = 8
+    to_port     = -1
+    protocol    = "icmp"
+    cidr_blocks = ["${var.elastic_ip}/32"]
   }
 
   # For the Apache James server REST APIs, we need to allow port 8000 ONLY IN DEBUG MODE.
@@ -75,12 +87,37 @@ resource "aws_security_group" "http_https_ssh_database" {
     cidr_blocks = [var.my_ip_address]
   }
 
+  # Inbound rule for HTTP traffic
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = [var.my_ip_address]   #Change to ["0.0.0.0/0"] after go live
+  }
+
   #allow HTTPS
   ingress {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
     cidr_blocks = [var.my_ip_address]   #Change to ["0.0.0.0/0"] after go live
+  }
+
+  # The REST API reaches SuiteCRM/Joomla over the internet (by design, so any
+  # component can later move off this box), so the server must be allowed to
+  # reach its own public IP on 80/443, not just my home IP.
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["${var.elastic_ip}/32"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["${var.elastic_ip}/32"]
   }
 
   #allow SSH

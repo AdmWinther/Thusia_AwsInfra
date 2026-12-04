@@ -341,6 +341,7 @@ module "sec_grp_http_https_ssh_database" {
     crm_web_port_on_host = var.crm_web_port_on_host
     joomla_web_port_On_host = var.joomla_web_port_On_host
     rest_api_port_on_host = var.rest_api_port_on_host
+    elastic_ip = var.elastic_ip
 }
 module "sec_grp_mail_server" {
     source    = "./sec_grp_mail_server"

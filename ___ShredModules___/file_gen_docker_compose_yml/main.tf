@@ -44,7 +44,7 @@ variable "joomla_admin_password" {}
 variable "joomla_admin_username" {}
 
 #Rest API related variables
-variable "rest-api-container-name" {}
+variable "REST_API_CONTAINER_NAME" {}
 variable "rest_api_docker_image" {}
 variable "rest_api_port_on_host" {}
 variable "CRM_API_AuthenticationClientId" {}
@@ -176,7 +176,7 @@ services:
 
   rest:
     image: ${var.rest_api_docker_image}
-    container_name: ${var.rest-api-container-name}
+    container_name: ${var.REST_API_CONTAINER_NAME}
     ports:
       - "${var.rest_api_port_on_host}:8080"
     environment:

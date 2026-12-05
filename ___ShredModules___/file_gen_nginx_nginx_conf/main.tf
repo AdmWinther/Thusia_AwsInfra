@@ -4,7 +4,7 @@ variable "crm_exposed_port_of_container_for_web" {}
 variable "crm_container_name" {}
 variable "joomla-container-name" {}
 variable "rest_api_port_on_host" {}
-variable "rest-api-container-name" {}
+variable "REST_API_CONTAINER_NAME" {}
 
 
 resource "local_file" "nginx_conf" {
@@ -104,7 +104,7 @@ http{
       ssl_certificate_key /etc/nginx/privkey.pem;
 
       location / {
-          proxy_pass http://${var.rest-api-container-name}:8080; # Use Wordpress container name and port
+          proxy_pass http://${var.REST_API_CONTAINER_NAME}:8080; # Use Wordpress container name and port
           proxy_set_header Host $host;
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

@@ -1,7 +1,7 @@
-variable "aws_ses_smtp_relay_username" {}
-variable "aws_ses_smtp_relay_password" {}
-variable "aws_ses_mail_relay_address" {}
-variable "aws_ses_mail_relay_port" {}
+variable "MAIL_RELAY_USERNAME" {}
+variable "MAIL_RELAY_PASSWORD" {}
+variable "MAIL_RELAY_ADDRESS" {}
+variable "MAIL_RELAY_PORT" {}
 variable "domain_name" {}
 resource "local_file" "james_mailetcontainer_xml" {
   filename = "mailetcontainer.xml"
@@ -128,10 +128,10 @@ resource "local_file" "james_mailetcontainer_xml" {
 			<bounceProcessor>bounces</bounceProcessor>
 
 			<!-- A single mail server to deliver all outgoing messages. -->
-			<gateway>${var.aws_ses_mail_relay_address}</gateway>
-			<gatewayPort>${var.aws_ses_mail_relay_port}</gatewayPort>
-			<gatewayUsername>${var.aws_ses_smtp_relay_username}</gatewayUsername>
-			<gatewayPassword>${var.aws_ses_smtp_relay_password}</gatewayPassword>
+			<gateway>${var.MAIL_RELAY_ADDRESS}</gateway>
+			<gatewayPort>${var.MAIL_RELAY_PORT}</gatewayPort>
+			<gatewayUsername>${var.MAIL_RELAY_USERNAME}</gatewayUsername>
+			<gatewayPassword>${var.MAIL_RELAY_PASSWORD}</gatewayPassword>
 			<!-- SES refuses AUTH on an unencrypted connection; without this the -->
 			<!-- gateway answers "530 Must issue a STARTTLS command first"        -->
 			<startTLS>true</startTLS>

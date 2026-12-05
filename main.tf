@@ -40,11 +40,12 @@ variable "james_db_password" {}
 variable "james-container-name" {}
 variable "james-docker-image" {}
 variable "james_keystore_password" {}
-#AWS SES related variables
-variable "aws_ses_mail_relay_address" {}
-variable "aws_ses_mail_relay_port" {}
-variable "aws_ses_smtp_relay_username" {}
-variable "aws_ses_smtp_relay_password" {}
+
+#Mail Relay related variables
+variable "MAIL_RELAY_ADDRESS" {}
+variable "MAIL_RELAY_PORT" {}
+variable "MAIL_RELAY_USERNAME" {}
+variable "MAIL_RELAY_PASSWORD" {}
 
 #Test and Demo emails password
 variable "admin_password" {}
@@ -85,7 +86,7 @@ variable "CRM_Mask_Email_Module_Name"{}
 variable "New_Mail_Request_Secret_key" {}
 
 variable "rest_api_docker_image" {}
-variable "rest-api-container-name" {
+variable "REST_API_CONTAINER_NAME" {
     type = string
 }
 
@@ -120,6 +121,7 @@ variable "ssh_private_key_file" {}
 variable "eip_association_id" {}
 variable "elastic_ip" {}
 variable "my_ip_address" {}
+variable "local_ssh_keygen_storage" {}
 
 #EBC volume related variables
 variable "container_volume_initialize" {
@@ -185,7 +187,7 @@ module "file_gen_docker_compose_yml" {
     joomla_admin_username = var.joomla_admin_username
     joomla_admin_password   = var.joomla_admin_password
 
-    rest-api-container-name = var.rest-api-container-name
+    REST_API_CONTAINER_NAME = var.REST_API_CONTAINER_NAME
     rest_api_docker_image   = var.rest_api_docker_image
     rest_api_port_on_host   = var.rest_api_port_on_host
     CRM_API_AuthenticationClientId = var.CRM_API_AuthenticationClientId
@@ -266,11 +268,11 @@ module "file_gen_smtpserver_xml" {
 module "file_gen_mailetcontainer_xml" {
     source = "./___ShredModules___/file_gen_james_mailetcontainer_xml"
 
-    aws_ses_mail_relay_address = var.aws_ses_mail_relay_address
-    aws_ses_mail_relay_port = var.aws_ses_mail_relay_port
+    MAIL_RELAY_ADDRESS = var.MAIL_RELAY_ADDRESS
+    MAIL_RELAY_PORT = var.MAIL_RELAY_PORT
     domain_name = var.domain_name
-    aws_ses_smtp_relay_username = var.aws_ses_smtp_relay_username
-    aws_ses_smtp_relay_password = var.aws_ses_smtp_relay_password
+    MAIL_RELAY_USERNAME = var.MAIL_RELAY_USERNAME
+    MAIL_RELAY_PASSWORD = var.MAIL_RELAY_PASSWORD
 }
 
 #XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX    NGINX CONFIG FILEs GENERATOR    XXXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -280,7 +282,7 @@ module "file_gen_nginx_conf" {
     crm_exposed_port_of_container_for_web = var.crm_exposed_port_of_container_for_web
     joomla-container-name = var.joomla-container-name
     rest_api_port_on_host = var.rest_api_port_on_host
-    rest-api-container-name = var.rest-api-container-name
+    REST_API_CONTAINER_NAME = var.REST_API_CONTAINER_NAME
     domain_name = var.domain_name
 }
 
@@ -296,6 +298,7 @@ module "file_gen_SSL_Agent" {
     domain_name = var.domain_name
     home-directory = var.home-directory
     package-installer = var.package-installer
+    REST_API_CONTAINER_NAME = var.REST_API_CONTAINER_NAME
 }
 module "file_gen_SSL_Fetch" {
     source = "./___ShredModules___/file_gen_SSL_Fetch"
@@ -308,6 +311,7 @@ module "file_gen_connect_sh" {
     source = "./___ShredModules___/file_gen_connect_sh"
     domain_name = var.domain_name
     ssh_private_key_file = var.ssh_private_key_file
+    local_ssh_keygen_storage = var.local_ssh_keygen_storage
 }
 #XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX    JOOMLA CONFIG FILEs GENERATOR    XXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 module "file_gen_joomla_php_ini" {
@@ -615,8 +619,8 @@ resource "aws_instance" "my_instance" {
         ${!var.container_volume_initialize ? "#": ""}sudo bash ${var.home-directory}crm_initialize.sh
 
         # Add the SSL certificates to the trusted sources of Java, in our Rest API container and restarting it.
-        sudo docker exec ${var.rest-api-container-name} bash -c "keytool -import -trustcacerts -alias myserver -file /certificates/fullchain.pem -cacerts -storepass changeit -noprompt"
-        sudo docker restart ${var.rest-api-container-name}
+        sudo docker exec ${var.REST_API_CONTAINER_NAME} bash -c "keytool -import -trustcacerts -alias myserver -file /certificates/fullchain.pem -cacerts -storepass changeit -noprompt"
+        sudo docker restart ${var.REST_API_CONTAINER_NAME}
 
         # If it is the first time the server is running, we need to change the .htaccess.txt to .htaccess in the joomla volume.
         ${!var.container_volume_initialize ? "#": ""}sudo docker exec joomla bash -c "mv /var/www/html/htaccess.txt .htaccess"

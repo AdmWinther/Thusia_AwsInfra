@@ -75,11 +75,12 @@ dmarc_reports_password = "TODO-PWMGR-dmarc_reports_password"
 joomla_password = "TODO-PWMGR-joomla_password"
 api_joomla_password = "TODO-PWMGR-api_joomla_password"
 
-#AWS SES related variables
-aws_ses_mail_relay_address = "email-smtp.us-east-1.amazonaws.com"
-aws_ses_mail_relay_port = "587"
-aws_ses_smtp_relay_username = "TODO-AWS-ses_smtp_username"     # AWS console → SES → SMTP settings → Create SMTP credentials
-aws_ses_smtp_relay_password = "TODO-AWS-ses_smtp_password"     # shown once at creation; store it in your password manager too
+#Outbound mail relay (SMTP) related variables — any SMTP relay works here (AWS SES,
+#SMTP2GO, SendGrid, …); James just needs a host/port/username/password to authenticate to.
+MAIL_RELAY_ADDRESS = "TODO-AWS-mail_relay_address"       # e.g. "email-smtp.us-east-1.amazonaws.com" (SES) or "mail-eu.smtp2go.com" (SMTP2GO)
+MAIL_RELAY_PORT = "587"
+MAIL_RELAY_USERNAME = "TODO-AWS-mail_relay_username"     # created in the relay provider's console
+MAIL_RELAY_PASSWORD = "TODO-AWS-mail_relay_password"     # shown once at creation; store it in your password manager too
 
 ########################       SuiteCRM PARAMETERS        ########################
 #CRM container name
@@ -170,6 +171,7 @@ domain_name = "TODO-YOURS-your-domain"        # your domain, e.g. example.com
 certificate_subdomains = ["www", "api", "crm", "mail"]
 # your own IP address, for SSH allow-listing
 my_ip_address = "TODO-YOURS-ssh-source-ip"    # single-host CIDR, e.g. 203.0.113.7/32
+local_ssh_keygen_storage = "TODO-YOURS-local_ssh_keygen_storage"    # path to your own machine's SSH known_hosts file; connect.sh uses it to drop the server's old host key before reconnecting
 
 ########################          ELASTIC IP          ########################
 # Allocate an Elastic IP in the AWS console and paste its ALLOCATION id (eipalloc-…) here.

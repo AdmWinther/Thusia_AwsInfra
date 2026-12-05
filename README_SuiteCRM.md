@@ -37,7 +37,7 @@ Config SuiteCRM after it runs for the first time:
         Name: Send Email - Opt in
         Click Email + set To as "Record Email".
         Email Template: Confirm Opt-in
-        Edit the email template: change the link target to https://api.awin.dk/verifyEmail?userId=$description&code=$sic_code
+        Edit the email template: change the link target to https://api.awin.dk/verifyEmail?userId=$account_description&code=$account_sic_code
 
 4- Add the SSL certificate issuer as a trusted agent to Java. (This is done on the EC2 instance) 
     This is done automatically but sometimes we need to do it manually too. Run this command in the EC2:

@@ -983,6 +983,28 @@ view rather than a 404 or a blank core-Joomla page.
   core concept — check the component's own manifest/view names if it doesn't appear
   where expected.
 
+## Step 21 — 🖐 Install and activate a third-party Joomla template
+**Why:** the default Joomla template is a placeholder, not the site's real design. A
+third-party template (e.g. HelixUltimate) ships as its own extension bundle, separate
+from the custom components in Step 20, and needs its companion plugins installed before
+it will render correctly.
+
+**Procedure**
+1. Install the template itself — Extensions → Manage → Install → Upload Package File.
+2. Install the template's plugins the same way, one zip each. A template framework
+   typically ships several (layout/page-builder plugins, widget plugins) alongside the
+   template proper — install all of them, not just the template package.
+3. Activate it: Content → Site Templates → **Templates: Styles** → select the new
+   template's style → *Set as Default*.
+
+**Verify:** the public site renders with the new template's layout rather than Joomla's
+default one.
+
+**Gotchas**
+- Installing only the template package and skipping its plugins is a common half-step —
+  the template can show as installed while the site still renders broken or unstyled,
+  because the plugins are what the template's layout actually depends on.
+
 ## Next
 _(added here as we work through the remaining steps)_
 - Remaining menu items for the other installed components, and anything else the

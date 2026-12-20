@@ -151,6 +151,15 @@ resource "local_file" "james_mailetcontainer_xml" {
                 <deliveryThreads>10</deliveryThreads>
                 <sendpartial>true</sendpartial>
                 <bounceProcessor>bounces</bounceProcessor>
+
+                <!-- Forwarded (RecipientRewriteTable) mail is delivered from this -->
+                <!-- processor; direct MX delivery on port 25 is blocked on EC2.   -->
+                <gateway>${var.MAIL_RELAY_ADDRESS}</gateway>
+                <gatewayPort>${var.MAIL_RELAY_PORT}</gatewayPort>
+                <gatewayUsername>${var.MAIL_RELAY_USERNAME}</gatewayUsername>
+                <gatewayPassword>${var.MAIL_RELAY_PASSWORD}</gatewayPassword>
+                <startTLS>true</startTLS>
+                <mail.smtp.localhost>${var.domain_name}</mail.smtp.localhost>
             </mailet>
         </processor>
 

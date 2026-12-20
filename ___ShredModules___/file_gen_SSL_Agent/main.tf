@@ -75,9 +75,7 @@ if [ -n "$WAS_RUNNING" ]; then
   echo "Bringing the container stack back up."
   docker-compose -f "$COMPOSE_FILE" up -d
   sleep 15
-  docker exec ${var.REST_API_CONTAINER_NAME} bash -c "keytool -delete -alias myserver -cacerts -storepass changeit
--noprompt || true; keytool -import -trustcacerts -alias myserver -file /certificates/fullchain.pem -cacerts
--storepass changeit -noprompt"
+  docker exec ${var.REST_API_CONTAINER_NAME} bash -c "keytool -delete -alias myserver -cacerts -storepass changeit -noprompt || true; keytool -import -trustcacerts -alias myserver -file /certificates/fullchain.pem -cacerts -storepass changeit -noprompt"
   docker restart ${var.REST_API_CONTAINER_NAME}
   echo "REST API container now trusts the renewed certificate."
 fi

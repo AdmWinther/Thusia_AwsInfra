@@ -77,10 +77,10 @@ api_joomla_password = "TODO-PWMGR-api_joomla_password"
 
 #Outbound mail relay (SMTP) related variables — any SMTP relay works here (AWS SES,
 #SMTP2GO, SendGrid, …); James just needs a host/port/username/password to authenticate to.
-MAIL_RELAY_ADDRESS = "TODO-AWS-mail_relay_address"       # e.g. "email-smtp.us-east-1.amazonaws.com" (SES) or "mail-eu.smtp2go.com" (SMTP2GO)
+MAIL_RELAY_ADDRESS = "TODO-mail_relay_address"       # e.g. "email-smtp.us-east-1.amazonaws.com" (SES) or "mail-eu.smtp2go.com" (SMTP2GO)
 MAIL_RELAY_PORT = "587"
-MAIL_RELAY_USERNAME = "TODO-AWS-mail_relay_username"     # created in the relay provider's console
-MAIL_RELAY_PASSWORD = "TODO-AWS-mail_relay_password"     # shown once at creation; store it in your password manager too
+MAIL_RELAY_USERNAME = "TODO-mail_relay_username"     # created in the relay provider's console
+MAIL_RELAY_PASSWORD = "TODO-mail_relay_password"     # shown once at creation; store it in your password manager too
 
 ########################       SuiteCRM PARAMETERS        ########################
 #CRM container name
@@ -122,7 +122,7 @@ joomla_admin_password = "TODO-PWMGR-Joomla_admin_password"
 joomla_components_path = "../"   # where the Joomla component repos are checked out, relative to THIS repo; must end with a slash
 
 ########################          Rest-API                   ########################
-rest-api-container-name = "rest"
+REST_API_CONTAINER_NAME = "rest"
 rest_api_docker_image = "admwinther/thusia-restapi:latest"
 rest_api_port_on_host = "8082"
 CRM_API_AuthenticationClientId = "TODO-POSTDEPLOY-crm_oauth2_client_id"       # SuiteCRM → OAuth2 client setup (after deploy)

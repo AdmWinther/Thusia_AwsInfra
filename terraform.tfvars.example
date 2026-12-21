@@ -74,6 +74,8 @@ fbl_password = "TODO-PWMGR-fbl_password"
 dmarc_reports_password = "TODO-PWMGR-dmarc_reports_password"
 joomla_password = "TODO-PWMGR-joomla_password"
 api_joomla_password = "TODO-PWMGR-api_joomla_password"
+noreply_password = "TODO-PWMGR-noreply_password"
+reserved_mailbox_password = "TODO-PWMGR-reserved_mailbox_password"
 
 #Outbound mail relay (SMTP) related variables — any SMTP relay works here (AWS SES,
 #SMTP2GO, SendGrid, …); James just needs a host/port/username/password to authenticate to.

@@ -54,6 +54,8 @@ variable "joomla_password" {}
 variable "api_joomla_password" {}
 variable "fbl_password" {}
 variable "dmarc_reports_password" {}
+variable "noreply_password" {}
+variable "reserved_mailbox_password" {}
 
 
 #CRM related variables
@@ -252,6 +254,8 @@ module "file_gen_james_initialize_sh" {
     fbl_password            = var.fbl_password
     dmarc_reports_password  = var.dmarc_reports_password
     crm_password            = var.crm_password
+    noreply_password          = var.noreply_password
+    reserved_mailbox_password = var.reserved_mailbox_password
 }
 
 module "file_gen_james_imapserver_xml" {

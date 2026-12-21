@@ -1005,6 +1005,46 @@ default one.
   the template can show as installed while the site still renders broken or unstyled,
   because the plugins are what the template's layout actually depends on.
 
+## Step 22 — 🖐 Configure Joomla's outbound mail
+**Why:** Joomla sends its own mail to users, such as the "Forgot password" reset link. Its
+SMTP settings live in Joomla itself, so they must be entered once in the admin portal.
+They are the same as SuiteCRM's (Step 17), except that Joomla sends as `noreply@<domain>`.
+
+**Prerequisites:** Step 17 (mail server verified). The `noreply@<domain>` mailbox must
+exist; the James initializer creates it on a brand-new volume (Step 16).
+
+**Procedure**
+1. Log in to the Joomla admin portal (`https://www.<domain>/administrator`) as a Super User.
+2. Open System → Global Configuration → **Server** tab → **Mail** settings, and enter:
+
+   | Setting | Value |
+   |---|---|
+   | Send Mail | Yes |
+   | From Email | `noreply@<domain>` |
+   | From Name | your site's name |
+   | Mailer | SMTP |
+   | SMTP Host | `mail.<domain>` |
+   | SMTP Port | `465` |
+   | SMTP Security | SSL/TLS |
+   | SMTP Authentication | Yes |
+   | SMTP Username | `noreply@<domain>` (the full address) |
+   | SMTP Password | the `noreply` mailbox password, from `terraform.tfvars` |
+
+3. **Save**, then click **Send Test Mail**.
+
+**Verify:** the test mail reports success. Then use "Forgot your password?" on the public
+site for a user with an **external** address, and confirm the reset mail arrives (check
+the spam folder too).
+
+**Gotchas**
+- **The test mail goes to the From address itself**, a local mailbox. It proves the login
+  works, not that mail reaches the outside world; the password-reset test proves that.
+- **The James initializer only runs when `container_volume_initialize` is `"true"`.** On a
+  server that is already running, create any newly added mailbox by hand:
+  `sudo docker exec james james-cli AddUser <address> <password>`.
+- The initializer also creates mailboxes such as `webadmin@<domain>` only to **reserve**
+  them, so that no user can claim them as a mask. Add any other address you want to keep.
+
 ## Next
 _(added here as we work through the remaining steps)_
 - Remaining menu items for the other installed components, and anything else the

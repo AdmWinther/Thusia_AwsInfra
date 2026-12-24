@@ -88,10 +88,16 @@ resource "local_file" "james_mailetcontainer_xml" {
 			<onMailetException>ignore</onMailetException>
 		</mailet>
 
+		<!-- Mask forwards: From/envelope rewritten to the mask (Finding #12). -->
+		<!-- Custom mailet from the Thusia-JamesMailets repo.                  -->
+		<mailet match="RecipientIsLocal" class="com.thusia.mailets.ForwardAsMask">
+			<brandName>Thusia</brandName>
+		</mailet>
 		<mailet match="All" class="RecipientRewriteTable"/>
 
-		<!-- Place a copy in the user Sent folder -->
-		<mailet match="SenderIsLocal" class="ToSenderFolder">
+		<!-- Place a copy in the user Sent folder (authenticated submissions only, -->
+		<!-- so rewritten mask forwards are not stored in the mask's Sent folder)  -->
+		<mailet match="SMTPAuthSuccessful" class="ToSenderFolder">
 			<folder>Sent</folder>
 			<consume>false</consume>
 		</mailet>

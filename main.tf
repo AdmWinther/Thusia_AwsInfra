@@ -406,6 +406,12 @@ resource "aws_instance" "my_instance" {
         source      = "./jdbc.jar"
         destination = "/${var.home-directory}jdbc.jar"
     }
+
+    # Built from the Thusia-JamesMailets repo (mvn package → target/thusia-mailets.jar)
+    provisioner "file" {
+        source      = "./thusia-mailets.jar"
+        destination = "/${var.home-directory}thusia-mailets.jar"
+    }
     provisioner "file" {
         source      = "./database_init.sql"
         destination = "/${var.home-directory}database_init.sql"

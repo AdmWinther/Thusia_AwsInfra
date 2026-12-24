@@ -106,6 +106,12 @@ services:
         source: ${var.home-directory}jdbc.jar
         target: /root/libs/jdbc.jar
 
+      # Thusia custom mailets (Thusia-JamesMailets repo); loaded by James at startup
+      - type: bind
+        source: ${var.home-directory}thusia-mailets.jar
+        target: /root/extensions-jars/thusia-mailets.jar
+        read_only: true
+
       - type: bind
         source: ${var.home-directory}keystore
         target: /root/conf/keystore

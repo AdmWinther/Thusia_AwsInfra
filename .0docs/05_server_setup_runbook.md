@@ -1045,6 +1045,48 @@ the spam folder too).
 - The initializer also creates mailboxes such as `webadmin@<domain>` only to **reserve**
   them, so that no user can claim them as a mask. Add any other address you want to keep.
 
+## Step 23 — 🖐 Build and install the mask-forwarding mailet
+**Why:** your outbound relay only sends mail whose `From:` is on your own domain, and
+receivers check DMARC against that domain. A mask forward that keeps the original
+sender's `From:` is therefore refused. A small custom James mailet (repo
+`Thusia-JamesMailets`) rewrites each forward so it is sent *as the mask*:
+`From: "<name> via <brand>" <mask>`, envelope sender the mask, `Reply-To:` the original
+sender. Mailboxes that are not masks are left untouched.
+
+**Prerequisites:** a **JDK 11** and Maven on your workstation. Java 11 matches the James
+image (`apache/james:jpa-3.8.2`).
+
+**Procedure**
+1. Build the jar from the mailet repo checkout:
+   ```
+   JAVA_HOME=<path-to-jdk-11> mvn package
+   ```
+   The output is `target/thusia-mailets.jar`.
+2. Copy it into the `Thusia-awsInfra` repo root, next to `jdbc.jar`. A file provisioner
+   uploads it, and the compose file mounts it read-only at
+   `/root/extensions-jars/thusia-mailets.jar`, where James loads extensions at startup.
+   **On a fresh build, do this before Step 16**: the apply fails if the file is missing.
+3. On a server that is already running, copy the jar up yourself and overwrite it in place
+   (`cat new.jar > <home-directory>thusia-mailets.jar`), then `docker restart james`. If
+   the mount itself is new, recreate the container instead (`docker-compose up -d james`).
+
+**Verify:** send mail from an external account to a mask. In the receiving mailbox's
+"show original", `From:` shows "… via <brand>" with the mask address, `Reply-To:` is the
+original sender, the Message-ID is the original one, and `dkim=pass`, `spf=pass` and
+`dmarc=pass` all appear for your domain. Mail from outside to a real mailbox such as
+`admin@<domain>` arrives unchanged.
+
+**Gotchas**
+- **A Java runtime alone cannot compile.** `mvn -version` works with only a runtime
+  installed, but the build fails with `release version 11 not supported`. Install a full
+  JDK (`openjdk-11-jdk-headless`) and point `JAVA_HOME` at it.
+- **Build for Java 11, not for your workstation's default Java.** A jar compiled for a
+  newer Java version will not load in the James container.
+- **Single-file bind mount:** overwrite the jar in place rather than replacing it with
+  `mv`, or the container keeps reading the old file.
+- **Replies reveal the real address.** The forward's `Reply-To:` is the original sender,
+  so answering it from the real inbox sends mail directly from the user's real address.
+
 ## Next
 _(added here as we work through the remaining steps)_
 - Remaining menu items for the other installed components, and anything else the

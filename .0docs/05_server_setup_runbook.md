@@ -1049,9 +1049,10 @@ the spam folder too).
 **Why:** your outbound relay only sends mail whose `From:` is on your own domain, and
 receivers check DMARC against that domain. A mask forward that keeps the original
 sender's `From:` is therefore refused. A small custom James mailet (repo
-`Thusia-JamesMailets`) rewrites each forward so it is sent *as the mask*:
-`From: "<name> via <brand>" <mask>`, envelope sender the mask, `Reply-To:` the original
-sender. Mailboxes that are not masks are left untouched. It also stores the original
+`Thusia-JamesMailets`) rewrites each forward so it is sent from your own domain:
+`From: "<name> (<sender address>) via <brand> to <mask>" <noreply@<domain>>`, with the
+reply headers removed so a reply from the real inbox goes to `noreply@` rather than the
+sender; envelope sender the mask (bounces land there). Mailboxes that are not masks are left untouched. It also stores the original
 mail, unchanged, in the mask's own Inbox (through a dedicated `mask-inbox` processor in
 the generated `mailetcontainer.xml`), so the user can log in to the mask and reply as the
 mask.
@@ -1073,10 +1074,12 @@ image (`apache/james:jpa-3.8.2`).
    (`cat new.jar > <home-directory>thusia-mailets.jar`), overwrite the regenerated
    `mailetcontainer.xml` the same way, then `docker restart james`. If
    the mount itself is new, recreate the container instead (`docker-compose up -d james`).
+   The jar and `mailetcontainer.xml` must be deployed together: the mailet refuses to
+   start without its `fromAddress` parameter.
 
 **Verify:** send mail from an external account to a mask. In the receiving mailbox's
-"show original", `From:` shows "… via <brand>" with the mask address, `Reply-To:` is the
-original sender, the Message-ID is the original one, and `dkim=pass`, `spf=pass` and
+"show original", `From:` shows "… via <brand> to <mask>" with the `noreply@` address,
+pressing Reply addresses `noreply@`, the Message-ID is the original one, and `dkim=pass`, `spf=pass` and
 `dmarc=pass` all appear for your domain. The mask's own Inbox holds the original,
 unchanged (original `From:`, no "via"). Mail from outside to a real mailbox such as
 `admin@<domain>` arrives unchanged.
@@ -1089,9 +1092,8 @@ unchanged (original `From:`, no "via"). Mail from outside to a real mailbox such
   newer Java version will not load in the James container.
 - **Single-file bind mount:** overwrite the jar in place rather than replacing it with
   `mv`, or the container keeps reading the old file.
-- **Replies from the real inbox reveal the real address.** The forward's `Reply-To:` is
-  the original sender, so answering it from the real inbox sends mail directly from the
-  user's real address. Reply from the mask mailbox instead.
+- **The `noreply@` mailbox must exist** (Step 16 creates it). Replies from real inboxes
+  collect there unanswered.
 
 ## Next
 _(added here as we work through the remaining steps)_

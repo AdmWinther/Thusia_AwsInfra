@@ -93,6 +93,8 @@ resource "local_file" "james_mailetcontainer_xml" {
 		<mailet match="RecipientIsLocal" class="com.thusia.mailets.ForwardAsMask">
 			<brandName>Thusia</brandName>
 			<inboxProcessor>mask-inbox</inboxProcessor>
+			<!-- Forwards come From: this address, so replies never reach the sender -->
+			<fromAddress>noreply@${var.domain_name}</fromAddress>
 		</mailet>
 		<mailet match="All" class="RecipientRewriteTable"/>
 

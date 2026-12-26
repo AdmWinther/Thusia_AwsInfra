@@ -1051,7 +1051,10 @@ receivers check DMARC against that domain. A mask forward that keeps the origina
 sender's `From:` is therefore refused. A small custom James mailet (repo
 `Thusia-JamesMailets`) rewrites each forward so it is sent *as the mask*:
 `From: "<name> via <brand>" <mask>`, envelope sender the mask, `Reply-To:` the original
-sender. Mailboxes that are not masks are left untouched.
+sender. Mailboxes that are not masks are left untouched. It also stores the original
+mail, unchanged, in the mask's own Inbox (through a dedicated `mask-inbox` processor in
+the generated `mailetcontainer.xml`), so the user can log in to the mask and reply as the
+mask.
 
 **Prerequisites:** a **JDK 11** and Maven on your workstation. Java 11 matches the James
 image (`apache/james:jpa-3.8.2`).
@@ -1067,13 +1070,15 @@ image (`apache/james:jpa-3.8.2`).
    `/root/extensions-jars/thusia-mailets.jar`, where James loads extensions at startup.
    **On a fresh build, do this before Step 16**: the apply fails if the file is missing.
 3. On a server that is already running, copy the jar up yourself and overwrite it in place
-   (`cat new.jar > <home-directory>thusia-mailets.jar`), then `docker restart james`. If
+   (`cat new.jar > <home-directory>thusia-mailets.jar`), overwrite the regenerated
+   `mailetcontainer.xml` the same way, then `docker restart james`. If
    the mount itself is new, recreate the container instead (`docker-compose up -d james`).
 
 **Verify:** send mail from an external account to a mask. In the receiving mailbox's
 "show original", `From:` shows "… via <brand>" with the mask address, `Reply-To:` is the
 original sender, the Message-ID is the original one, and `dkim=pass`, `spf=pass` and
-`dmarc=pass` all appear for your domain. Mail from outside to a real mailbox such as
+`dmarc=pass` all appear for your domain. The mask's own Inbox holds the original,
+unchanged (original `From:`, no "via"). Mail from outside to a real mailbox such as
 `admin@<domain>` arrives unchanged.
 
 **Gotchas**
@@ -1084,8 +1089,9 @@ original sender, the Message-ID is the original one, and `dkim=pass`, `spf=pass`
   newer Java version will not load in the James container.
 - **Single-file bind mount:** overwrite the jar in place rather than replacing it with
   `mv`, or the container keeps reading the old file.
-- **Replies reveal the real address.** The forward's `Reply-To:` is the original sender,
-  so answering it from the real inbox sends mail directly from the user's real address.
+- **Replies from the real inbox reveal the real address.** The forward's `Reply-To:` is
+  the original sender, so answering it from the real inbox sends mail directly from the
+  user's real address. Reply from the mask mailbox instead.
 
 ## Next
 _(added here as we work through the remaining steps)_

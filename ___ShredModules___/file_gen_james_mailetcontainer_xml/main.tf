@@ -92,6 +92,7 @@ resource "local_file" "james_mailetcontainer_xml" {
 		<!-- Custom mailet from the Thusia-JamesMailets repo.                  -->
 		<mailet match="RecipientIsLocal" class="com.thusia.mailets.ForwardAsMask">
 			<brandName>Thusia</brandName>
+			<inboxProcessor>mask-inbox</inboxProcessor>
 		</mailet>
 		<mailet match="All" class="RecipientRewriteTable"/>
 
@@ -167,6 +168,15 @@ resource "local_file" "james_mailetcontainer_xml" {
                 <startTLS>true</startTLS>
                 <mail.smtp.localhost>${var.domain_name}</mail.smtp.localhost>
             </mailet>
+        </processor>
+
+        <!-- Mask Inbox copy: the original mail, unchanged, stored in the mask's own -->
+        <!-- mailbox. No RecipientRewriteTable here, so it is not forwarded again.    -->
+        <!-- Fed only by ForwardAsMask (Thusia-JamesMailets).                         -->
+        <processor state="mask-inbox" enableJmx="true">
+            <mailet match="All" class="Sieve"/>
+            <mailet match="All" class="AddDeliveredToHeader"/>
+            <mailet match="All" class="LocalDelivery"/>
         </processor>
 
         <processor state="local-address-error" enableJmx="true">

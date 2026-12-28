@@ -19,6 +19,7 @@ docker exec james bash -c "james-cli AddUser admin@${var.domain_name} ${var.admi
 
 docker exec james bash -c "james-cli AddUser crm@${var.domain_name} ${var.crm_password}"
 docker exec james bash -c "james-cli AddUser noreply@${var.domain_name} ${var.noreply_password}"
+docker exec james bash -c "james-cli AddUser no-reply@${var.domain_name} ${var.noreply_password}"
 
 docker exec james bash -c "james-cli AddUser dmarc-reports@${var.domain_name} ${var.dmarc_reports_password}"
 docker exec james bash -c "james-cli AddUser fbl@${var.domain_name} ${var.fbl_password}"

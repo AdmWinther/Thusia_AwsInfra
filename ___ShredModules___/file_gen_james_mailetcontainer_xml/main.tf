@@ -88,6 +88,13 @@ resource "local_file" "james_mailetcontainer_xml" {
 			<onMailetException>ignore</onMailetException>
 		</mailet>
 
+		<!-- Inbound DMARC, zero trust (Finding #39): only DMARC-pass mail goes on;  -->
+		<!-- everything else is dropped silently before it can be forwarded.         -->
+		<!-- Custom mailet from the Thusia-JamesMailets repo.                        -->
+		<mailet match="RecipientIsLocal" class="com.thusia.mailets.DmarcCheck">
+			<authservId>${var.domain_name}</authservId>
+		</mailet>
+
 		<!-- Mask forwards: From/envelope rewritten to the mask (Finding #12). -->
 		<!-- Custom mailet from the Thusia-JamesMailets repo.                  -->
 		<mailet match="RecipientIsLocal" class="com.thusia.mailets.ForwardAsMask">

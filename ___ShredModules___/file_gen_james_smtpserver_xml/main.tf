@@ -34,6 +34,10 @@ resource "local_file" "smtpserver_xml" {
 		<smtpGreeting>mail.${var.domain_name}</smtpGreeting>
 		<handlerchain>
 			<handler class="org.apache.james.smtpserver.fastfail.ValidRcptHandler"/>
+			<!-- Inbound DMARC, zero trust (Finding #39): refuses non-passing mail with 550   -->
+			<!-- (451 on DNS errors) before it is accepted. Must come before                  -->
+			<!-- CoreCmdHandlerLoader, whose SendMailHandler queues the mail and answers 250. -->
+			<handler class="com.thusia.mailets.DmarcSmtpHook"/>
 			<handler class="org.apache.james.smtpserver.CoreCmdHandlerLoader"/>
 		</handlerchain>
 	</smtpserver>

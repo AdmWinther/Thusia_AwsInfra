@@ -1099,38 +1099,46 @@ unchanged (original `From:`, no "via"). Mail from outside to a real mailbox such
 **Why:** the mask-forwarding mailet re-sends mask mail from your own domain, and your
 relay DKIM-signs it. Without an inbound check, a forged `From:` (a bank, say) would reach
 the real inbox looking fully verified. The `DmarcCheck` mailet (same repo and jar as
-Step 23) checks SPF, DKIM and DMARC alignment on mail from outside. Only DMARC-pass mail
-is delivered; everything else (fail, no DMARC record, DNS error) is dropped silently and
-never bounced, since a bounce would go to the forged sender. Mail from logged-in users and
-mail created by mailets is not checked.
+Step 23) checks SPF, DKIM and DMARC alignment on mail from outside. Only mail whose
+`From:` domain is authenticated is delivered: a DMARC pass, or, for a domain without a
+DMARC record, an SPF or DKIM pass aligned with the `From:` domain. Everything else (DMARC
+fail, no record and no aligned pass, DNS error) is refused during the SMTP session (`550`, or `451` on DNS errors) by the `DmarcSmtpHook`, so the sending server
+tells its own user and we never bounce mail to a possibly forged sender. Mail from
+logged-in users and mail created by mailets is not checked.
 
 **Procedure**
-1. Build the jar as in Step 23. It contains both mailets.
+1. Build the jar as in Step 23. It contains both mailets and the SMTP hook.
 2. The generated `mailetcontainer.xml` already places `DmarcCheck` before
-   `ForwardAsMask` in `transport`, with `authservId` set to your domain.
-3. On a running server, overwrite the jar and `mailetcontainer.xml` in place as in
-   Step 23, then `docker restart james`.
+   `ForwardAsMask` in `transport`, with `authservId` set to your domain, and the generated
+   `smtpserver.xml` registers `DmarcSmtpHook` on port 25.
+3. On a running server, overwrite the jar, `mailetcontainer.xml` and `smtpserver.xml` in
+   place as in Step 23, then `docker restart james`.
 
 **Verify**
 - Send from an external account to a mask. The copy in the mask's Inbox carries
   `Authentication-Results: <domain>; spf=pass …; dkim=pass …; dmarc=pass …`.
 - Send a spoof from your workstation, for example
   `swaks --server mail.<domain> --port 25 --from fake@gmail.com --to <mask> --header "From: Spoof <fake@gmail.com>"`.
-  It is accepted at SMTP but never arrives. `docker logs james 2>&1 | grep DmarcCheck`
-  shows `DMARC fail … dropped`.
+  It is refused: swaks ends with
+  `550 5.7.1 Message rejected: it failed DMARC authentication for gmail.com.`, and
+  `docker logs james 2>&1 | grep DmarcSmtpHook` shows `rejected (550)`.
+- A spoof from a domain without a DMARC record (e.g. `--from test@no-dmarc-test.invalid`
+  with a matching `From:`) is refused with `… publishes no DMARC policy, and no SPF or
+  DKIM pass matches the From: domain …`.
 - Joomla and SuiteCRM mail (sign-up, verification) still arrives.
 
 **Gotchas**
 - **Don't add James's `SPFHandler`** to `smtpserver.xml`. The Guice image has no binding
   for jSPF's `DNSService`, and James fails to start (`No implementation for DNSService
-  was bound`). SPF is checked inside the mailet instead.
+  was bound`). SPF is checked inside `DmarcSmtpHook` instead.
 - **jSPF's default executor returns `none` for every check** with the dnsjava in
   James 3.8.2. The mailet builds jSPF with the synchronous executor. If you change the
   SPF code, check that a real sender still shows `spf=pass`.
 - **Mailet `log()` output is hidden** under James's stock logging. The mailets log drops
-  at WARN through their own logger, so grep for `DmarcCheck`.
-- **The spoof is accepted at SMTP (`250`)**. That is expected: the decision is made after
-  the mail is received.
+  at WARN through their own logger, so grep for `DmarcSmtpHook` or `DmarcCheck`.
+- **Put `DmarcSmtpHook` before `CoreCmdHandlerLoader`.** Its `SendMailHandler` queues the
+  mail and answers `250`, after which no hook can refuse it. If the hook is misplaced or
+  missing, spoofs get `250` and the log shows `DmarcCheck … backstop`.
 
 ## Next
 _(added here as we work through the remaining steps)_

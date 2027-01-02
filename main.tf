@@ -356,11 +356,6 @@ module "sec_grp_mail_server" {
     my_vpc_id = var.my_vpc_id
 }
 
-#XXXXXXXXXXXXXXXXXXXXXXXXXXXX Role, Policy, Profile  XXXXXXXXXXXXXXXXXXXXXXXXXXXX
-module "profile_gen_EC2_full_Access_to_SES" {
-    source = "./profile_gen_EC2FullAccessToSES"
-}
-
 #______________________________        EC2          _____________________________
 resource "aws_instance" "my_instance" {
     ami           = var.ec2-ami
@@ -379,8 +374,6 @@ resource "aws_instance" "my_instance" {
     tags = {
         Name = "THUSIA-V1"
     }
-
-    iam_instance_profile = module.profile_gen_EC2_full_Access_to_SES.ec2_full_access_to_ses_profile_name
     # Associate the security group with the EC2 instance
     #security_groups = [module.sec_grp_http_https_ssh_database.sec_grp_name, module.sec_grp_mail_server.sec_grp_name]
     vpc_security_group_ids = [module.sec_grp_http_https_ssh_database.sec_grp_id, module.sec_grp_mail_server.sec_grp_id]
